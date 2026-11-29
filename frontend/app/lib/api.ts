@@ -1,4 +1,10 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000/api";
+const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL;
+const browserApiUrl =
+  typeof window !== "undefined"
+    ? `http://${window.location.hostname}:8000/api`
+    : "http://127.0.0.1:8000/api";
+
+export const API_URL = configuredApiUrl ?? browserApiUrl;
 const TOKEN_KEY = "garansitech_token";
 
 export type ApiUser = {

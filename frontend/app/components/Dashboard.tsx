@@ -76,7 +76,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (!getToken()) {
-      router.replace("/login");
+      window.location.replace("/login");
       return;
     }
 

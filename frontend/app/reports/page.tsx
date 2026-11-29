@@ -70,7 +70,6 @@ export default function ReportsPage() {
     }, [query]);
 
     useEffect(() => {
-        if (!getToken()) return;
         let isCurrent = true;
         const params = { from, to, search: appliedQuery, status, page };
         const request = reportType === "warranties"
