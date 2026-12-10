@@ -11,7 +11,6 @@ use App\Models\Warranty;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -52,62 +51,6 @@ class WarrantyClaimApiTest extends TestCase
         ]);
     }
 
-    public function test_claim_transcript_summary_reports_ai_service_as_unavailable_until_configured(): void
-    {
-        config(['services.gemini.api_key' => null]);
-
-        $this->postJson('/api/claims/summarize', [
-            'transcript' => 'Pelanggan mengatakan layar laptop berkedip dan mati.',
-        ])->assertStatus(503)
-            ->assertJsonPath('message', 'Layanan AI belum dikonfigurasi. Isi GEMINI_API_KEY di backend/.env.');
-    }
-
-    public function test_claim_transcript_is_summarized_by_gemini(): void
-    {
-        config([
-            'services.gemini.api_key' => 'test-gemini-key',
-            'services.gemini.model' => 'gemini-test',
-        ]);
-        Http::fake([
-            'generativelanguage.googleapis.com/*' => Http::response([
-                'candidates' => [[
-                    'content' => [
-                        'parts' => [['text' => "• Layar berkedip.\n• Laptop mati." ]],
-                    ],
-                ]],
-            ]),
-        ]);
-
-        $this->postJson('/api/claims/summarize', [
-            'transcript' => 'Layarnya suka berkedip terus laptopnya mati.',
-        ])->assertOk()
-            ->assertJsonPath('summary', "• Layar berkedip.\n• Laptop mati.");
-
-        Http::assertSent(fn ($request) => $request->hasHeader('x-goog-api-key', 'test-gemini-key')
-            && str_contains($request->url(), '/models/gemini-test:generateContent')
-            && str_contains($request['contents'][0]['parts'][0]['text'], 'Layarnya suka berkedip'));
-    }
-
-    public function test_claim_transcript_summary_reports_gemini_failures_without_blocking_manual_entry(): void
-    {
-        config(['services.gemini.api_key' => 'test-gemini-key']);
-        Http::fake([
-            'generativelanguage.googleapis.com/*' => Http::response(['error' => ['message' => 'Unavailable']], 503),
-        ]);
-
-        $this->postJson('/api/claims/summarize', [
-            'transcript' => 'Layar laptop berkedip.',
-        ])->assertStatus(502)
-            ->assertJsonPath('message', 'AI belum dapat membuat poin kerusakan. Silakan coba lagi atau isi secara manual.');
-    }
-
-    public function test_claim_transcript_summary_requires_a_transcript(): void
-    {
-        $this->postJson('/api/claims/summarize', [
-            'transcript' => '',
-        ])->assertUnprocessable()
-            ->assertJsonValidationErrors(['transcript']);
-    }
 
     public function test_claim_is_created_from_an_active_warranty(): void
     {
@@ -117,7 +60,6 @@ class WarrantyClaimApiTest extends TestCase
             'warranty_id' => $warranty->id,
             'claim_date' => '2026-09-23',
             'damage_description' => 'Layar tidak menyala.',
-            'client_statement' => 'Laptop saya tiba-tiba mati dan tidak bisa dinyalakan.',
         ]);
 
         $response
@@ -128,7 +70,6 @@ class WarrantyClaimApiTest extends TestCase
             ->assertJsonPath('serial_number', 'SN-CLAIM-001')
             ->assertJsonPath('status', 'received')
             ->assertJsonPath('damage_description', 'Layar tidak menyala.')
-            ->assertJsonPath('client_statement', 'Laptop saya tiba-tiba mati dan tidak bisa dinyalakan.')
             ->assertJsonCount(1, 'status_logs');
 
         $this->assertMatchesRegularExpression('/^CLM-20260923-[A-Z0-9]{6}$/', $response->json('claim_code'));

@@ -1497,75 +1497,6 @@ a {
   font-size: 11px;
   font-weight: 600;
 }
-.voice-entry {
-  display: grid;
-  gap: 7px;
-  margin-top: 15px;
-  padding: 12px;
-  border: 1px solid #e0e8f4;
-  border-radius: 9px;
-  background: #fafcff;
-}
-.voice-entry label {
-  margin-top: 0;
-}
-.voice-entry-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.voice-record-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid #cbdaf2;
-  border-radius: 8px;
-  background: #f5f8ff;
-  color: #2d5fc9;
-  cursor: pointer;
-  font-size: 11px;
-  font-weight: 700;
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
-}
-.voice-record-button:hover:not(:disabled) {
-  border-color: #9bbaf0;
-  background: #ebf2ff;
-}
-.voice-record-button:disabled {
-  cursor: wait;
-  opacity: 0.7;
-}
-.voice-record-button.is-recording {
-  border-color: #efb0b0;
-  background: #fff3f3;
-  color: #b52f36;
-}
-.voice-record-indicator {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.voice-record-button.is-recording .voice-record-indicator {
-  animation: voice-record-pulse 1.2s ease-in-out infinite;
-}
-.voice-entry-hint {
-  margin: 0;
-  color: #8290a3;
-  font-size: 10px;
-  font-weight: 400;
-  line-height: 1.5;
-}
-@keyframes voice-record-pulse {
-  50% {
-    opacity: 0.35;
-  }
-}
 .photo-feedback {
   margin: 0 0 16px;
   padding: 10px 12px;
@@ -1988,9 +1919,6 @@ html[data-theme="dark"] .claims-table tbody tr:hover {
 html[data-theme="dark"] .search-field,
 html[data-theme="dark"] .claim-filters select,
 html[data-theme="dark"] .photo-feedback,
-html[data-theme="dark"] .voice-record-button,
-html[data-theme="dark"] .ai-draft-button,
-html[data-theme="dark"] .voice-entry,
 html[data-theme="dark"] .photo-picker,
 html[data-theme="dark"] .report-filters input[type="date"],
 html[data-theme="dark"] .report-filters select,
@@ -2008,20 +1936,6 @@ html[data-theme="dark"] .photo-feedback {
   border-color: #315e44;
   background: #1b3325;
   color: #a7e1ba;
-}
-html[data-theme="dark"] .voice-record-button {
-  border-color: #405a7f;
-  background: #202d3d;
-  color: #a9c7ff;
-}
-html[data-theme="dark"] .voice-record-button.is-recording {
-  border-color: #7e4649;
-  background: #382326;
-  color: #ffaaaa;
-}
-html[data-theme="dark"] .voice-entry {
-  border-color: #35464a;
-  background: #172327;
 }
 html[data-theme="dark"] .photo-picker {
   border-color: #39494e;
@@ -2058,21 +1972,6 @@ html[data-theme="dark"] .photo-picker-browse:hover {
 html[data-theme="dark"] .detail-photo-picker {
   border: 0;
   background: transparent;
-}
-html[data-theme="dark"] .ai-draft-button {
-  border-color: #51456e;
-  background: #292438;
-  color: #d0bfff;
-}
-html[data-theme="dark"] .ai-draft-button:hover:not(:disabled) {
-  border-color: #7766a2;
-  background: #342d49;
-}
-html[data-theme="dark"] .voice-entry-hint {
-  color: #a0b0b1;
-}
-html[data-theme="dark"] .voice-transcript-preview {
-  color: #a9c7ff;
 }
 html[data-theme="dark"] .search-field input,
 html[data-theme="dark"] .claim-modal input,

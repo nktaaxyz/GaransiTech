@@ -386,47 +386,6 @@ Frontend:
 - [x] Filter periode laporan.
 - [x] Pencarian dengan debounce dan pagination.
 
-<<<<<<< HEAD
-## Tahap 7 — Transkripsi suara untuk deskripsi kerusakan
-
-**Tujuan:** menyediakan transkripsi audio lokal di backend untuk membantu admin mengisi deskripsi kerusakan.
-
-Pekerjaan:
-
-- [x] Tambahkan endpoint transkripsi audio yang dilindungi autentikasi.
-- [x] Proses audio melalui FFmpeg dan Whisper.cpp lokal dengan bahasa `id`.
-- [x] Batasi format, ukuran unggahan, waktu proses, dan frekuensi permintaan.
-- [ ] Siapkan binary Whisper.cpp, model bahasa multibahasa, dan FFmpeg pada server.
-- [ ] Hubungkan pengambilan dan pengiriman audio dari form klaim untuk mengisi deskripsi klaim.
-
-Kriteria selesai:
-
-- Endpoint mengembalikan teks transkripsi tanpa membuat atau mengubah klaim secara otomatis.
-- Audio diproses secara lokal dan file sementara dihapus setelah proses selesai.
-- Kegagalan transkripsi tidak mengubah workflow pencatatan klaim.
-=======
-## Tahap 7 — Transkripsi suara menjadi poin-poin
-
-**Tujuan:** membantu admin mengubah penjelasan lisan tentang kerusakan menjadi teks yang tersusun sebagai poin-poin.
-
-Pekerjaan:
-
-- [x] Sediakan cara untuk merekam suara melalui browser.
-- [x] Ubah suara menjadi teks transkrip berbahasa Indonesia menggunakan pengenal suara browser.
-- [x] Siapkan endpoint autentikasi dan UI untuk meminta pembuatan poin dari transkrip.
-- [x] Susun isi transkrip menjadi poin-poin yang mudah dibaca.
-- [x] Izinkan admin meninjau dan mengedit transkrip sebelum digunakan.
-- [x] Isi deskripsi klaim dengan poin-poin hasil AI yang sudah ditinjau.
-- [x] Tangani izin mikrofon, suara yang tidak jelas, dan kegagalan transkripsi.
-- [x] Pastikan klaim tetap dapat dibuat atau diisi manual tanpa fitur suara.
-- [x] Konfigurasikan provider Gemini agar endpoint dapat menghasilkan poin secara otomatis.
-
-Kriteria selesai:
-
-- Suara dapat ditranskripsikan menjadi teks dan ditampilkan sebagai poin-poin.
-- Admin dapat meninjau dan mengedit hasil sebelum menyimpannya sebagai deskripsi kerusakan.
-- Kegagalan fitur suara tidak memblokir workflow klaim manual.
->>>>>>> 34108cb38200fd4b3d01607c3491b461843648e5
 
 ## Tahap 8 — Audit aktivitas dan keamanan
 

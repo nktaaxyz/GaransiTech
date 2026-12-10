@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\ActivityLogController;
-use App\Http\Controllers\AudioTranscriptionController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
@@ -24,7 +23,6 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/reports/warranties', [DashboardController::class, 'warranties']);
     Route::get('/reports/claims', [DashboardController::class, 'claims']);
     Route::get('/reports/paid-services', [DashboardController::class, 'paidServices']);
-    Route::post('/claims/summarize', [WarrantyClaimController::class, 'summarize']);
     Route::get('/paid-service-requests/eligible-units', [PaidServiceRequestController::class, 'eligibleUnits']);
     Route::get('/paid-service-requests', [PaidServiceRequestController::class, 'index']);
     Route::post('/paid-service-requests', [PaidServiceRequestController::class, 'store']);
@@ -41,6 +39,4 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('claims/{claim}/vendor-dispatch', [WarrantyClaimController::class, 'downloadVendorDispatch']);
     Route::post('claims/{claim}/evidence-photo', [WarrantyClaimController::class, 'uploadEvidencePhoto']);
     Route::patch('claims/{claim}/status', [WarrantyClaimController::class, 'updateStatus']);
-    Route::post('claims/transcribe', AudioTranscriptionController::class)
-        ->middleware('throttle:3,1');
 });

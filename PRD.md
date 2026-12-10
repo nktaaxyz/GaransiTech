@@ -30,7 +30,6 @@ GaransiTech bukan aplikasi kasir dan bukan sistem pencatatan seluruh transaksi p
 3. Membantu admin mencatat dan memantau proses klaim sampai selesai.
 4. Menyimpan riwayat perubahan status dan catatan penanganan klaim.
 5. Menyediakan pencarian dan ringkasan untuk membantu pekerjaan admin.
-6. Membantu admin mengisi deskripsi kerusakan melalui transkripsi audio berbahasa Indonesia.
 7. Menyediakan bukti penerimaan barang klaim untuk pelanggan dan bukti pengiriman barang klaim ke vendor dalam PDF terpisah.
 8. Mencatat dan memantau permintaan servis berbayar untuk perangkat tanpa garansi aktif, termasuk perangkat yang belum terdaftar.
 
@@ -68,7 +67,6 @@ Pelanggan dan vendor tidak memiliki akun serta tidak login ke aplikasi.
 - Manajemen permintaan servis berbayar untuk unit dengan garansi berakhir atau perangkat yang belum terdaftar.
 - Pencarian data.
 - Ringkasan dashboard dan laporan dasar.
-- Transkripsi audio berbahasa Indonesia menjadi teks untuk deskripsi kerusakan.
 
 ### Tidak termasuk
 
@@ -272,13 +270,6 @@ name, contact_person, phone, email
 - Admin dapat memperbarui estimasi biaya, mitra servis, catatan, dan status proses.
 - Permintaan servis berbayar dicatat terpisah dari klaim garansi dan tidak mengubah riwayat atau status garansi.
 
-### 8.9 Transkripsi suara untuk deskripsi kerusakan
-
-- Admin dapat mendiktekan deskripsi kerusakan dalam bahasa Indonesia.
-- Hasil transkripsi mengisi kolom deskripsi kerusakan dan tetap dapat diedit sebelum disimpan.
-- Audio diproses oleh model pengenalan suara lokal di server aplikasi dan tidak dikirim ke layanan AI pihak ketiga.
-- Admin tetap dapat mengetik atau mengoreksi deskripsi jika transkripsi gagal.
-
 ### 8.10 Pencarian, Dashboard, dan Laporan
 
 - Dashboard menampilkan jumlah garansi berdasarkan status.
@@ -296,7 +287,6 @@ name, contact_person, phone, email
 6. Klaim harus mengacu pada unit/garansi yang valid.
 7. Sistem harus memberi peringatan jika garansi sudah berakhir.
 8. Data yang masih menjadi referensi data garansi atau klaim tidak boleh dihapus sembarangan.
-9. Admin harus memeriksa dan dapat mengoreksi hasil transkripsi sebelum menyimpan klaim.
 10. Perubahan status klaim harus meninggalkan catatan riwayat.
 11. Bukti penerimaan hanya dibuat setelah toko menerima barang fisik untuk klaim dan tidak menggantikan keputusan klaim.
 12. Unit dengan garansi aktif tidak dapat dibuatkan permintaan servis berbayar; permintaan tersebut mengikuti alur klaim garansi.

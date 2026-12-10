@@ -5,8 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\ClaimStatusLog;
 use App\Models\Warranty;
 use App\Models\Warranty_claims;
-use App\Services\ClaimSummaryUnavailableException;
-use App\Services\GeminiClaimSummarizer;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -27,29 +25,6 @@ class WarrantyClaimController extends Controller
         'completed',
         'rejected',
     ];
-
-    public function summarize(Request $request, GeminiClaimSummarizer $summarizer): JsonResponse
-    {
-        $validated = $request->validate([
-            'transcript' => ['required', 'string', 'max:10000'],
-        ]);
-
-        if (! $summarizer->isConfigured()) {
-            return response()->json([
-                'message' => 'Layanan AI belum dikonfigurasi. Isi GEMINI_API_KEY di backend/.env.',
-            ], 503);
-        }
-
-        try {
-            return response()->json([
-                'summary' => $summarizer->summarize($validated['transcript']),
-            ]);
-        } catch (ClaimSummaryUnavailableException) {
-            return response()->json([
-                'message' => 'AI belum dapat membuat poin kerusakan. Silakan coba lagi atau isi secara manual.',
-            ], 502);
-        }
-    }
 
     public function index(Request $request): JsonResponse
     {
@@ -80,7 +55,6 @@ class WarrantyClaimController extends Controller
             'warranty_id' => ['required', 'integer', 'exists:warranties,id'],
             'claim_date' => ['required', 'date'],
             'damage_description' => ['required', 'string'],
-            'client_statement' => ['nullable', 'string', 'max:10000'],
             'note' => ['nullable', 'string'],
         ]);
 
@@ -111,7 +85,6 @@ class WarrantyClaimController extends Controller
                 'vendor_id' => $unit->product->vendor_id,
                 'serial_number' => $unit->serial_number,
                 'damage_description' => $validated['damage_description'],
-                'client_statement' => $validated['client_statement'] ?? null,
                 'claim_date' => $validated['claim_date'],
                 'status' => 'received',
             ]);

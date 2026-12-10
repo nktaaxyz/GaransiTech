@@ -19,7 +19,6 @@ export type Claim = {
   serial_number: string | null;
   claim_date: string;
   damage_description?: string;
-  client_statement?: string | null;
   note?: string | null;
   forwarded_date?: string | null;
   shipping_carrier?: string | null;
@@ -371,27 +370,10 @@ export function createClaim(input: {
   warranty_id: number;
   claim_date: string;
   damage_description: string;
-  client_statement?: string | null;
 }): Promise<Claim> {
   return request<Claim>("/claims", {
     method: "POST",
     body: JSON.stringify(input),
-  });
-}
-
-export function transcribeClaimAudio(audio: File): Promise<{ text: string; language: string }> {
-  const formData = new FormData();
-  formData.append("audio", audio);
-  return request<{ text: string; language: string }>("/claims/transcribe", {
-    method: "POST",
-    body: formData,
-  });
-}
-
-export function summarizeClaimTranscript(transcript: string): Promise<{ summary: string }> {
-  return request<{ summary: string }>("/claims/summarize", {
-    method: "POST",
-    body: JSON.stringify({ transcript }),
   });
 }
 

@@ -166,44 +166,6 @@ Invoke-WebRequest -Uri "$baseUrl/claims/12/receipt" `
   -OutFile ".\bukti-penerimaan.pdf"
 ```
 
-## Transkripsi audio dan rangkuman Gemini
-
-### Transkripsi lokal: `POST /claims/transcribe`
-
-Wajib login. Kirim multipart field `audio`; format yang diterima FLAC, MP3, M4A, OGG, WAV, atau WebM dengan ukuran maksimal 20 MB. Batas laju route adalah 3 request per menit. Respons sukses:
-
-```json
-{ "text": "Perangkat mati setelah beberapa menit digunakan.", "language": "id" }
-```
-
-Pemrosesan menggunakan FFmpeg dan Whisper.cpp pada server. Konfigurasi backend:
-
-- `LOCAL_WHISPER_MODEL`: path ke file model Whisper; wajib dan file tersebut harus tersedia.
-- `LOCAL_WHISPER_BINARY`: executable Whisper, bawaan `whisper-cli`.
-- `LOCAL_WHISPER_FFMPEG`: executable FFmpeg, bawaan `ffmpeg`.
-- `LOCAL_WHISPER_TIMEOUT`: batas waktu proses dalam detik, bawaan `180`.
-
-Audio dikonversi ke WAV mono 16 kHz, ditranskripsikan dalam bahasa Indonesia, dan file kerja sementara dihapus setelah proses. Implementasi ini tidak mengirim audio ke layanan cloud; file tetap diproses di server GaransiTech. `422` berarti upload tidak memenuhi validasi, `503` model belum tersedia/dikonfigurasi, `502` proses transkripsi gagal, dan `429` batas laju tercapai.
-
-Contoh upload dari PowerShell:
-
-```powershell
-curl.exe -X POST "$baseUrl/claims/transcribe" `
-  -H "Authorization: Bearer $token" -H "Accept: application/json" `
-  -F "audio=@C:\GaransiTech\keluhan.webm"
-```
-
-### Rangkuman Gemini: `POST /claims/summarize`
-
-Wajib login. Request JSON memerlukan `transcript` string, maksimal 10.000 karakter. Respons berisi `summary` string. Endpoint hanya menghasilkan dan mengembalikan rangkuman; tidak menyimpan rangkuman sebagai klaim.
-
-```powershell
-$body = @{ transcript = "Pelanggan mengatakan perangkat sering mati setelah dipakai beberapa menit." } | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri "$baseUrl/claims/summarize" -Headers $headers `
-  -ContentType "application/json" -Body $body
-```
-
-Backend memerlukan `GEMINI_API_KEY`; `GEMINI_MODEL` opsional dengan bawaan `gemini-3.8-flash`. Server harus dapat mengakses Google Gemini API melalui HTTPS. Transkrip teks dikirim ke Google Gemini untuk dibuat menjadi poin ringkas berbahasa Indonesia; audio tidak dikirim oleh endpoint ini. Jangan kirim data pribadi yang tidak diperlukan, dan pertimbangkan kebijakan privasi/retensi Google sebelum menggunakan layanan eksternal. Instruksi model meminta hanya gejala/fakta yang disebutkan, tanpa dugaan atau diagnosis; admin tetap harus memeriksa hasilnya sebelum digunakan. `422` berarti transkrip tidak valid, `503` kunci API belum dikonfigurasi, dan `502` jika layanan gagal atau tidak mengembalikan rangkuman yang dapat digunakan.
 
 ## Servis berbayar
 
@@ -277,8 +239,7 @@ Request yang mengirim `Accept: application/json` menerima error JSON. Error vali
 | `401` | Token autentikasi hilang/tidak valid atau sesi perlu login ulang. |
 | `404` | Route/resource tidak ditemukan atau prasyarat data PDF belum dicatat. |
 | `422` | Payload tidak valid, transisi status tidak diizinkan, atau aturan relasi/garansi menolak operasi. |
-| `429` | Batas laju login atau transkripsi tercapai. |
-| `502` | Permintaan Gemini atau proses transkripsi gagal. |
+| `429` | Batas laju login tercapai. |
 | `503` | Konfigurasi/model layanan AI belum tersedia; atau ekstensi GD tidak aktif untuk PDF pengiriman. |
 
 Contoh error validasi `422` dapat memiliki satu atau lebih key pada `errors`; jangan mengandalkan hanya satu pesan. Respons PDF sukses adalah file, sementara error PDF tetap berupa JSON.

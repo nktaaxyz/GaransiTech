@@ -19,7 +19,6 @@ GaransiTech mencatat unit dan layanan yang perlu dilacak. Aplikasi ini **bukan a
 - Manajemen klaim, riwayat status, bukti penerimaan PDF, serta bukti pengiriman PDF.
 - Permintaan servis berbayar untuk unit tanpa garansi aktif, termasuk perangkat yang belum terdaftar.
 - Dashboard, pencarian, laporan, dan audit aktivitas.
-- Bantuan deskripsi kerusakan: Whisper.cpp mentranskripsikan audio secara lokal; Gemini dapat merangkum transkrip menjadi poin untuk ditinjau admin.
 
 ## Arsitektur dan teknologi
 
@@ -46,8 +45,6 @@ IMPLEMENTATION_PLAN.md
 
 - PHP 8.2 atau lebih baru, Composer, dan ekstensi PHP yang dibutuhkan Laravel.
 - Node.js dan npm.
-- Opsional, untuk transkripsi: FFmpeg, binary `whisper-cli` dari Whisper.cpp, dan model multibahasa yang mendukung bahasa Indonesia.
-- Opsional, untuk rangkuman AI: API key Google Gemini.
 - Untuk membuat PDF pengiriman berisi foto: ekstensi PHP GD aktif.
 
 ## Menjalankan lokal di Windows
@@ -79,20 +76,6 @@ npm run dev
 
 Buka `http://localhost:3000`. Akun awal dapat dibuat melalui halaman registrasi. CORS backend membaca daftar origin dari `FRONTEND_URL` di `backend\.env`; sesuaikan jika frontend dijalankan pada origin lain.
 
-### Konfigurasi AI (opsional)
-
-Tambahkan konfigurasi yang sesuai pada `backend\.env`:
-
-```dotenv
-GEMINI_API_KEY=isi_api_key_gemini
-GEMINI_MODEL=gemini-3.8-flash
-LOCAL_WHISPER_BINARY=C:\tools\whisper.cpp\whisper-cli.exe
-LOCAL_WHISPER_FFMPEG=C:\tools\ffmpeg\bin\ffmpeg.exe
-LOCAL_WHISPER_MODEL=C:\tools\whisper.cpp\models\ggml-base.bin
-LOCAL_WHISPER_TIMEOUT=180
-```
-
-Sesuaikan path dengan instalasi server, lalu jalankan `php artisan config:clear` dari direktori `backend`. Tanpa layanan AI, klaim tetap dapat dicatat dengan deskripsi yang diketik manual.
 
 ## Pengujian dan build
 
@@ -115,7 +98,6 @@ npm run build
 
 - Semua endpoint data memerlukan token Sanctum; registrasi saat ini publik. Batasi atau nonaktifkan registrasi sebelum deployment publik.
 - Jangan commit `.env`, API keys, token, atau kredensial.
-- Audio dikirim ke backend untuk diproses lokal. Jika rangkuman digunakan, **teks transkrip dikirim ke Google Gemini**. Tinjau hasil sebelum digunakan dan jangan kirim informasi sensitif yang tidak diperlukan.
 - Gunakan HTTPS dan kredensial database yang aman pada deployment. Atur `APP_ENV`, `APP_DEBUG`, `APP_URL`, database, dan `FRONTEND_URL` sesuai lingkungan.
 - PDF pengiriman membutuhkan ekstensi PHP GD. Pastikan direktori penyimpanan privat dapat ditulis oleh proses PHP.
 - Sebelum publikasi, tentukan kebijakan akun admin, backup database, dan mekanisme pemulihan data.

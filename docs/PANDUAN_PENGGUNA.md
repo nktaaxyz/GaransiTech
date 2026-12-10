@@ -69,15 +69,9 @@ Diterima → Diteruskan ke Vendor → Diproses Vendor → Selesai
 
 Status akhir tidak dapat diubah. Setiap perpindahan status memerlukan catatan dan tersimpan pada riwayat klaim.
 
-## 5. Gunakan bantuan suara dan AI secara aman
+## 5. Isi deskripsi klaim secara manual
 
-1. Pada form klaim, mulai perekaman dan izinkan akses mikrofon jika browser meminta.
-2. Hentikan rekaman untuk mengirim audio ke server transkripsi lokal.
-3. Bila transkripsi dan rangkuman tersedia, baca hasilnya, koreksi kesalahan, lalu masukkan poin yang benar ke deskripsi kerusakan.
-4. Jangan menganggap rangkuman sebagai diagnosis teknis atau keputusan klaim. Keputusan tetap dibuat admin.
-5. Jika fitur tidak tersedia atau hasilnya keliru, tulis deskripsi secara manual. Proses klaim tetap dapat dilakukan tanpa AI.
-
-Audio diproses lokal oleh Whisper.cpp. Jika rangkuman Gemini digunakan, teks transkrip dikirim ke Google Gemini; jangan masukkan informasi sensitif yang tidak diperlukan dan selalu tinjau hasilnya sebelum menyimpan.
+Pada form klaim, jelaskan kerusakan secara singkat dan jelas pada kolom deskripsi. Admin dapat mengoreksi deskripsi sebelum klaim disimpan. Fitur rekaman suara dan rangkuman AI tidak tersedia.
 
 ## 6. Buat permintaan servis berbayar
 
@@ -113,9 +107,6 @@ Unit dengan garansi aktif tidak dapat dibuatkan permintaan servis berbayar; guna
 | Data tidak tersimpan | Periksa field wajib, relasi pilihan, dan format tanggal. Baca pesan validasi pada form. |
 | Serial number sudah digunakan | Cari unit yang sudah terdaftar dan perbarui data yang benar. |
 | Unit tidak dapat dihapus | Periksa apakah unit sudah memiliki garansi atau riwayat servis. |
-| Perekaman tidak berjalan | Izinkan mikrofon pada browser atau masukkan deskripsi secara manual. |
-| Transkripsi tidak tersedia | Pengelola perlu memeriksa binary/model Whisper.cpp dan FFmpeg di server. |
-| Rangkuman AI gagal | Pengelola perlu memeriksa `GEMINI_API_KEY`; lanjutkan dengan poin manual. |
 | PDF pengiriman gagal dibuat | Pastikan data pengiriman dan foto sudah ada serta ekstensi PHP GD aktif pada server. |
 
 Untuk kendala server atau akun, hubungi pengelola aplikasi dan sertakan kode klaim/garansi yang relevan. Hindari mengirim password, token, atau API key.

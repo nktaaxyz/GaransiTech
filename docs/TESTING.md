@@ -444,35 +444,6 @@ Gambar berikut membantu QA menemukan halaman yang diuji. Screenshot berasal dari
 - **Langkah:** buka detail dari daftar, navigasi kembali, refresh halaman, lalu cari record yang sama.
 - **Hasil yang diharapkan:** navigasi tidak menampilkan data stale yang salah; perubahan tersimpan di backend tetap terlihat setelah refresh.
 
-### 7.7 Bantuan transkripsi dan rangkuman
-
-#### AI-01 — Transkripsi bahasa Indonesia
-
-- **Prioritas:** P2
-- **Prasyarat:** browser mengizinkan mikrofon; FFmpeg, Whisper CLI, dan model bahasa Indonesia aktif pada server QA.
-- **Langkah:** rekam kalimat uji non-sensitif berbahasa Indonesia; hentikan rekaman; tinjau teks; edit salah satu kata sebelum menggunakan hasil.
-- **Hasil yang diharapkan:** transkrip dikembalikan ke form untuk ditinjau; admin dapat mengoreksi; teks hanya masuk ke deskripsi setelah dipilih/dikonfirmasi.
-
-#### AI-02 — Izin mikrofon dan transkripsi gagal
-
-- **Prioritas:** P2
-- **Prasyarat:** browser dan halaman claim tersedia.
-- **Langkah:** tolak izin mikrofon; ulangi dengan layanan Whisper/model tidak dikonfigurasi pada server QA; coba format audio tidak valid bila tersedia.
-- **Hasil yang diharapkan:** kegagalan diterangkan; tidak ada transkrip palsu; form klaim tetap dapat diisi manual dan proses claim tidak terblokir.
-
-#### AI-03 — Validasi endpoint transkripsi
-
-- **Prioritas:** P1
-- **Prasyarat:** REST client dan token QA; gunakan hanya pada lingkungan test.
-- **Langkah:** coba tanpa token, upload bukan audio, audio di atas 20 MB, format yang didukung, dan lebih dari tiga request dalam satu menit.
-- **Hasil yang diharapkan:** endpoint memerlukan autentikasi; input/ukuran invalid ditolak; request dibatasi sesuai rate limit; error tidak membocorkan path server atau secret.
-
-#### AI-04 — Rangkuman Gemini dan fallback manual
-
-- **Prioritas:** P2
-- **Prasyarat:** claim form; konfigurasi Gemini aktif untuk jalur sukses dan nonaktif/tidak tersedia untuk jalur fallback.
-- **Langkah:** minta rangkuman dari transkrip uji; edit hasil; ulangi ketika Gemini tidak tersedia atau transkrip kosong.
-- **Hasil yang diharapkan:** hasil dapat ditinjau dan diedit; kegagalan/field kosong disampaikan; fallback tidak mencegah klaim manual; AI tidak mengubah status atau menyetujui klaim otomatis.
 
 ## 8. Alur end-to-end utama
 
@@ -508,11 +479,10 @@ Jalankan semua backend feature/unit tests dengan `php artisan test` dari direkto
 | Product unit | [ProductUnitApiTest.php](../backend/tests/Feature/ProductUnitApiTest.php) |
 | Warranty | [WarrantyApiTest.php](../backend/tests/Feature/WarrantyApiTest.php) |
 | Relasi warranty dan claim | [WarrantyRelationshipTest.php](../backend/tests/Feature/WarrantyRelationshipTest.php) |
-| Claim, transisi, PDF, foto, rangkuman | [WarrantyClaimApiTest.php](../backend/tests/Feature/WarrantyClaimApiTest.php) |
+| Claim, transisi, PDF, dan foto | [WarrantyClaimApiTest.php](../backend/tests/Feature/WarrantyClaimApiTest.php) |
 | Alur inti API | [CoreWorkflowIntegrationTest.php](../backend/tests/Feature/CoreWorkflowIntegrationTest.php) |
 | Paid service | [PaidServiceRequestApiTest.php](../backend/tests/Feature/PaidServiceRequestApiTest.php) |
 | Dashboard dan laporan | [DashboardReportApiTest.php](../backend/tests/Feature/DashboardReportApiTest.php) |
-| Transkripsi audio | [AudioTranscriptionApiTest.php](../backend/tests/Feature/AudioTranscriptionApiTest.php) |
 | Activity log | [ActivityLogApiTest.php](../backend/tests/Feature/ActivityLogApiTest.php) |
 
 Automated API test tidak membuktikan layout, aksesibilitas, perilaku browser, dan alur UI. Kasus manual pada dokumen ini tetap perlu dijalankan untuk regression UI.

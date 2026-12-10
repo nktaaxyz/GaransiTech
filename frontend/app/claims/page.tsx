@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { createClaim, downloadClaimReceipt, downloadClaimVendorDispatch, getClaimsPage, getToken, getWarranties, recordClaimReceipt, summarizeClaimTranscript, transcribeClaimAudio, updateClaimStatus, uploadClaimEvidencePhoto, type Claim, type Warranty, type Paginated } from "../lib/api";
+import { createClaim, downloadClaimReceipt, downloadClaimVendorDispatch, getClaimsPage, getToken, getWarranties, recordClaimReceipt, updateClaimStatus, uploadClaimEvidencePhoto, type Claim, type Warranty, type Paginated } from "../lib/api";
 import { getClaimPhoto, saveClaimPhoto } from "../lib/claimPhotos";
 import { TableSkeleton } from "../components/LoadingState";
 
@@ -26,15 +26,6 @@ const nextStatusOptions: Record<string, string[]> = {
 };
 
 const statusOptions = ["all", "received", "forwarded_to_vendor", "processing_by_vendor", "completed", "rejected"];
-
-function transcriptToBulletPoints(transcript: string): string {
-    return transcript
-        .split(/(?<=[.!?])\s+|\n+/)
-        .map((point) => point.trim())
-        .filter(Boolean)
-        .map((point) => `• ${point}`)
-        .join("\n");
-}
 
 export default function ClaimsPage() {
     const router = useRouter();
@@ -64,123 +55,6 @@ export default function ClaimsPage() {
     const [documentError, setDocumentError] = useState("");
     const photoInputRef = useRef<HTMLInputElement | null>(null);
     const [damageDescription, setDamageDescription] = useState("");
-    const [speechTranscript, setSpeechTranscript] = useState("");
-    const [isRecording, setIsRecording] = useState(false);
-    const [isTranscribing, setIsTranscribing] = useState(false);
-    const [isSummarizing, setIsSummarizing] = useState(false);
-    const [voiceError, setVoiceError] = useState("");
-    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-    const mediaStreamRef = useRef<MediaStream | null>(null);
-
-    function releaseAudioStream() {
-        mediaStreamRef.current?.getTracks().forEach((track) => track.stop());
-        mediaStreamRef.current = null;
-    }
-
-    function discardVoiceRecording() {
-        const recorder = mediaRecorderRef.current;
-        mediaRecorderRef.current = null;
-        if (recorder) {
-            recorder.ondataavailable = null;
-            recorder.onstop = null;
-            recorder.onerror = null;
-            if (recorder.state !== "inactive") recorder.stop();
-        }
-        releaseAudioStream();
-        setIsRecording(false);
-    }
-
-    async function toggleVoiceRecording() {
-        if (mediaRecorderRef.current?.state === "recording") {
-            mediaRecorderRef.current.stop();
-            return;
-        }
-
-        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-            setVoiceError("Browser ini belum mendukung perekaman audio. Silakan isi transkrip dan poin keluhan secara manual.");
-            return;
-        }
-
-        setVoiceError("");
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            mediaStreamRef.current = stream;
-            const mimeType = ["audio/webm;codecs=opus", "audio/webm"]
-                .find((type) => MediaRecorder.isTypeSupported(type));
-            const recorder = mimeType
-                ? new MediaRecorder(stream, { mimeType })
-                : new MediaRecorder(stream);
-            const audioChunks: Blob[] = [];
-
-            recorder.ondataavailable = (event) => {
-                if (event.data.size > 0) audioChunks.push(event.data);
-            };
-            recorder.onerror = () => {
-                setVoiceError("Perekaman suara gagal. Periksa mikrofon lalu coba lagi.");
-                recorder.ondataavailable = null;
-                recorder.onstop = null;
-                mediaRecorderRef.current = null;
-                releaseAudioStream();
-                setIsRecording(false);
-            };
-            recorder.onstop = async () => {
-                mediaRecorderRef.current = null;
-                releaseAudioStream();
-                setIsRecording(false);
-
-                const audio = new Blob(audioChunks, { type: recorder.mimeType || "audio/webm" });
-                if (audio.size === 0) {
-                    setVoiceError("Suara belum terekam. Coba bicara lebih dekat ke mikrofon.");
-                    return;
-                }
-
-                setIsTranscribing(true);
-                try {
-                    const file = new File([audio], "claim-audio.webm", { type: audio.type });
-                    const result = await transcribeClaimAudio(file);
-                    const transcript = result.text.trim();
-                    if (!transcript) throw new Error("Transkrip kosong. Silakan rekam ulang.");
-                    setSpeechTranscript(transcript);
-                    try {
-                        const summary = await summarizeClaimTranscript(transcript);
-                        setDamageDescription(summary.summary);
-                    } catch (summaryError) {
-                        setDamageDescription(transcriptToBulletPoints(transcript));
-                        setVoiceError(`Transkrip berhasil, tetapi rangkuman AI gagal: ${summaryError instanceof Error ? summaryError.message : "terjadi kesalahan."} Poin dari transkrip dapat diedit manual.`);
-                    }
-                } catch (requestError) {
-                    setVoiceError(requestError instanceof Error ? requestError.message : "Audio belum dapat ditranskripsikan.");
-                } finally {
-                    setIsTranscribing(false);
-                }
-            };
-
-            recorder.start();
-            mediaRecorderRef.current = recorder;
-            setIsRecording(true);
-        } catch (requestError) {
-            releaseAudioStream();
-            setVoiceError(
-                requestError instanceof DOMException && requestError.name === "NotAllowedError"
-                    ? "Izin mikrofon ditolak. Izinkan akses mikrofon lalu coba lagi."
-                    : "Mikrofon tidak dapat diakses. Periksa izin dan koneksi perangkat.",
-            );
-        }
-    }
-
-    useEffect(() => () => {
-        const recorder = mediaRecorderRef.current;
-        if (recorder) {
-            recorder.ondataavailable = null;
-            recorder.onstop = null;
-            recorder.onerror = null;
-            if (recorder.state !== "inactive") recorder.stop();
-        }
-        mediaRecorderRef.current = null;
-        mediaStreamRef.current?.getTracks().forEach((track) => track.stop());
-        mediaStreamRef.current = null;
-    }, []);
-
     useEffect(() => {
         const claimCode = selectedClaim?.claim_code;
         if (!claimCode) return;
@@ -270,41 +144,15 @@ export default function ClaimsPage() {
     }
 
     function closeClaimForm() {
-        discardVoiceRecording();
         setIsFormOpen(false);
         setSelectedPhoto(null);
         if (photoInputRef.current) photoInputRef.current.value = "";
         setFormError("");
         setDamageDescription("");
-        setVoiceError("");
-        setSpeechTranscript("");
-    }
-
-    async function handleSummarizeTranscript() {
-        const transcript = speechTranscript.trim();
-        if (!transcript) {
-            setVoiceError("Isi transkrip terlebih dahulu sebelum meminta rangkuman AI.");
-            return;
-        }
-
-        setIsSummarizing(true);
-        setVoiceError("");
-        try {
-            const result = await summarizeClaimTranscript(transcript);
-            setDamageDescription(result.summary);
-        } catch (requestError) {
-            setVoiceError(requestError instanceof Error ? requestError.message : "Rangkuman AI gagal. Silakan isi poin keluhan secara manual.");
-        } finally {
-            setIsSummarizing(false);
-        }
     }
 
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (isRecording || isTranscribing || isSummarizing) {
-            setVoiceError("Tunggu sampai pemrosesan suara dan rangkuman selesai sebelum menyimpan klaim.");
-            return;
-        }
         setIsSaving(true);
         setFormError("");
         const form = event.currentTarget;
@@ -315,7 +163,6 @@ export default function ClaimsPage() {
                 warranty_id: Number(formData.get("warranty_id")),
                 claim_date: String(formData.get("claim_date")),
                 damage_description: String(formData.get("damage_description")),
-                client_statement: speechTranscript.trim() || null,
             });
             if (selectedPhoto) {
                 try {
@@ -532,9 +379,9 @@ export default function ClaimsPage() {
                 </section>
             </section>
 
-            {isFormOpen && <div className="modal-backdrop" role="presentation" onClick={() => { if (!isSaving && !isRecording && !isTranscribing && !isSummarizing) closeClaimForm(); }}>
+            {isFormOpen && <div className="modal-backdrop" role="presentation" onClick={() => { if (!isSaving) closeClaimForm(); }}>
                 <section className="claim-modal" role="dialog" aria-modal="true" aria-labelledby="claim-modal-title" onClick={(event) => event.stopPropagation()}>
-                    <button className="modal-close" type="button" onClick={closeClaimForm} disabled={isSaving || isRecording || isTranscribing || isSummarizing} aria-label="Tutup">×</button>
+                    <button className="modal-close" type="button" onClick={closeClaimForm} disabled={isSaving} aria-label="Tutup">×</button>
                     <p className="dashboard-kicker">KLAIM BARU</p>
                     <h2 id="claim-modal-title">Catat klaim garansi</h2>
                     <p className="modal-description">{warranties.length > 0 ? "Pilih garansi yang masa berlakunya mencakup tanggal klaim." : <>Belum ada garansi yang berlaku. <Link href="/warranties">Daftarkan garansi</Link> terlebih dahulu.</>}</p>
@@ -543,20 +390,6 @@ export default function ClaimsPage() {
                         <label>Garansi / nomor serial<select name="warranty_id" required defaultValue=""><option value="" disabled>Pilih garansi yang berlaku</option>{warranties.map((warranty) => <option key={warranty.id} value={warranty.id}>{warranty.product_unit.serial_number} — {warranty.product_unit.product?.name || "Produk"} / {warranty.product_unit.customer?.name || "Tanpa pelanggan"}{warranty.status === "expiring" ? " (Segera berakhir)" : ""}</option>)}</select></label>
                         <p className="out-of-warranty-note">Produk dengan masa garansi yang sudah berakhir dapat diajukan ke <Link href="/paid-services">servis berbayar</Link>.</p>
                         <label>Tanggal klaim<input name="claim_date" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} /></label>
-                        <section className="voice-entry" aria-label="Rekam dan susun keluhan">
-                            <label>Ucapan klien<textarea value={speechTranscript} onChange={(event) => setSpeechTranscript(event.target.value)} placeholder="Hasil rekaman akan muncul di sini dan bisa diedit." rows={3} maxLength={10000} /></label>
-                            <div className="voice-entry-actions">
-                                <button className={`voice-record-button${isRecording ? " is-recording" : ""}`} type="button" onClick={toggleVoiceRecording} disabled={isSaving || isTranscribing || isSummarizing}>
-                                    <span className="voice-record-indicator" aria-hidden="true" />
-                                    {isRecording ? "Selesai & transkripsikan" : isTranscribing ? "Memproses audio & AI..." : speechTranscript ? "Rekam ulang" : "Rekam & transkrip"}
-                                </button>
-                                <button className="voice-record-button" type="button" onClick={handleSummarizeTranscript} disabled={isSaving || isRecording || isTranscribing || isSummarizing}>
-                                    {isSummarizing ? "Membuat poin..." : "Buat poin dengan AI"}
-                                </button>
-                            </div>
-                            <p className="voice-entry-hint">Tekan tombol rekam untuk mulai dan mengakhiri rekaman. Transkrip diringkas AI secara otomatis; Anda juga dapat membuat ulang poin dari transkrip yang diedit.</p>
-                            {voiceError && <p className="form-error" role="alert">{voiceError}</p>}
-                        </section>
                         <label>Deskripsi kerusakan<textarea name="damage_description" placeholder="Jelaskan kerusakan produk." rows={4} required value={damageDescription} onChange={(event) => setDamageDescription(event.target.value)} /></label>
                         <section className="photo-upload-section" aria-labelledby="claim-photo-label">
                             <div className="photo-upload-heading">
@@ -586,7 +419,7 @@ export default function ClaimsPage() {
                             </div>
                             <p className="photo-storage-note">Foto akan diunggah ke server saat klaim disimpan. JPG atau PNG, maksimal 5 MB.</p>
                         </section>
-                        <div className="modal-actions"><button className="secondary-action" type="button" onClick={closeClaimForm} disabled={isSaving || isRecording || isTranscribing || isSummarizing}>Batal</button><button className="primary-action" type="submit" disabled={isSaving || isRecording || isTranscribing || isSummarizing || warranties.length === 0}>{isSaving ? "Menyimpan..." : "Simpan klaim"}</button></div>
+                        <div className="modal-actions"><button className="secondary-action" type="button" onClick={closeClaimForm} disabled={isSaving}>Batal</button><button className="primary-action" type="submit" disabled={isSaving || warranties.length === 0}>{isSaving ? "Menyimpan..." : "Simpan klaim"}</button></div>
                     </form>
                 </section>
             </div>}
@@ -612,7 +445,6 @@ export default function ClaimsPage() {
                         {selectedClaim.vendor_reference_number && <div><small>Nomor Resi</small><strong>{selectedClaim.vendor_reference_number}</strong></div>}
                     </div>
                     <div className="claim-detail-note"><small>Poin keluhan</small><p>{selectedClaim.damage_description || "Belum ada poin keluhan."}</p></div>
-                    {selectedClaim.client_statement && <div className="claim-detail-note"><small>Ucapan klien</small><p>{selectedClaim.client_statement}</p></div>}
                     <div className="claim-detail-photo"><small>Foto bukti kerusakan</small>{selectedClaimPhoto?.claimCode === selectedClaim.claim_code ? <a href={selectedClaimPhoto.url} target="_blank" rel="noreferrer"><Image src={selectedClaimPhoto.url} alt={`Foto bukti klaim ${selectedClaim.claim_code}`} width={720} height={480} unoptimized /></a> : <p>Pratinjau lokal tidak tersedia. Unggah foto di bawah ini jika perlu menambah atau mengganti foto.</p>}{photoFeedback && <p className="photo-feedback" role="status">{photoFeedback}</p>}<div className="photo-picker detail-photo-picker"><input className="photo-file-input" id={`detail-photo-${selectedClaim.id}`} type="file" accept="image/jpeg,image/png" disabled={isPhotoUploading} onChange={(event) => {
                         const file = event.target.files?.[0];
                         if (!file) return;
